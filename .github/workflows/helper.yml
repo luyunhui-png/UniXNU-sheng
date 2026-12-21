@@ -1,0 +1,23 @@
+name: build f2fs-shrink helper
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install cross compiler
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu file
+      - name: compile static aarch64 helper
+        run: |
+          mkdir -p out
+          aarch64-linux-gnu-gcc -static -O2 -Wall -Wextra -Werror \
+            .github/helper/f2fs-shrink.c -o out/f2fs-shrink
+          file out/f2fs-shrink
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f2fs-shrink-aarch64
+          path: out/f2fs-shrink
+          retention-days: 3
