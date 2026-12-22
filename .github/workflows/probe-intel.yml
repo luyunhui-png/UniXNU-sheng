@@ -1,0 +1,29 @@
+name: probe-intel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - name: Probe preinstalled toolchain
+        run: |
+          set -x
+          sw_vers
+          uname -m
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          cmake --version | head -1
+          ninja --version
+          rustc --version
+          cargo --version
+          rustup --version
+          brew --version | head -1
+          brew --prefix
+          echo "LLVM20_BIN=$(brew --prefix llvm@20)/bin"
+          ls -l "$(brew --prefix llvm@20)/bin" | grep -Ei 'lld|clang|llvm-(lib|rc|nm|objcopy|ar)' | head -80
+          command -v dtc mtools bison glslangValidator glslc spirv-as ipsw openssl || true
+          brew list --versions | grep -Ei 'llvm|lld|openssl|zstd|pkgconf|bison|glslang|shaderc|spirv|dtc|mtools|unifdef|rust|cmake|ninja' | sort
+          ls /usr/local/opt | grep -i llvm
